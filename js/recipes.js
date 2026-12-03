@@ -262,6 +262,7 @@ window.RECIPES = [
     timeNote: '+ 1,5 h studzenia',
     difficulty: 2,
     servings: 16,
+    image: 'img/brownie.webp',
     description: 'Bardzo czekoladowe, wilgotne brownie z błyszczącą, popękaną skórką. Brązowe masło daje orzechową nutę, odrobina espresso podbija smak czekolady, a płatki soli równoważą słodycz.',
 
     ingredients: [
