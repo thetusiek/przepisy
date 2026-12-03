@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Plating – podgląd do akceptacji</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .pv-lead { margin-top: 10px; color: var(--text-2); max-width: 64ch; }
+    .pv-h2 { margin-top: 44px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+    .pv-sub { color: var(--text-2); margin-top: 4px; font-size: 15px; }
+    .pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 16px; }
+    .pv-tile { background: var(--card); border-radius: 16px; padding: 12px; box-shadow: var(--shadow); text-align: center; cursor: pointer; }
+    .pv-tile b { display: block; font-size: 14px; font-weight: 600; margin-top: 6px; }
+    .pv-tile code { font-size: 12px; color: var(--text-2); font-family: ui-monospace, Consolas, monospace; }
+    .pv-dish { margin-top: 16px; }
+    .pv-dish h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 4px; }
+    .pv-dish .pv-plate { color: var(--text-2); font-size: 14px; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <header class="home-head"><h1 style="font-size:32px">Plating – podgląd</h1></header>
+    <p class="pv-lead">Strona robocza do akceptacji stylu schematów i animacji. Nie jest podpięta do przepisów. Kliknij kafelek, żeby odtworzyć animację elementu jeszcze raz.</p>
+
+    <h2 class="pv-h2">Talerze</h2>
+    <div class="pv-grid" id="plates"></div>
+
+    <h2 class="pv-h2">Elementy</h2>
+    <p class="pv-sub">Każdy ma parametry: położenie, rozmiar, kolor, obrót, liczba sztuk.</p>
+    <div class="pv-grid" id="elements"></div>
+
+    <h2 class="pv-h2">Dania krok po kroku</h2>
+    <p class="pv-sub">Kliknij krok na liście albo użyj strzałek. Bieżący krok jest w kolorze, wcześniejsze szarzeją; „Odtwórz” pokazuje całość od początku.</p>
+    <div id="dishes"></div>
+  </main>
+
+  <script src="js/plating.js"></script>
+  <script>
+    (function () {
+      var P = window.Plating;
+
+      /* Talerze */
+      document.getElementById('plates').innerHTML = Object.keys(P.plates).map(function (k) {
+        return '<div class="pv-tile pl-static">' + P.svg({ plate: k, steps: [] }, null, { marks: false }) + '<b>' + P.plates[k].label + '</b><code>' + k + '</code></div>';
+      }).join('');
+
+      /* Elementy – przykładowe ustawienia */
+      var SAMPLES = {
+        pool: { size: 44, color: '#c0532f' },
+        swoosh: { x: 26, y: 62, size: 52, color: '#e2c36b', rotate: -12 },
+        dots: { size: 50, color: '#7a1f2b', count: 5 },
+        ring: { size: 44, color: '#3f7d3a', width: 2 },
+        drizzle: { size: 46, color: '#5b2a17' },
+        mound: { size: 40, color: '#e8dcae' },
+        nest: { size: 46, color: '#e6c56c' },
+        slices: { size: 54, color: '#9c3f36', inner: '#cf7b6f', count: 5, rotate: -15 },
+        pieces: { size: 40, color: '#d98232', count: 7, piece: 6 },
+        rounds: { size: 40, color: '#a2477a', count: 5, piece: 6 },
+        sprinkle: { size: 46, color: '#3b3b3b', count: 25 },
+        leaves: { size: 34, color: '#4f9a3d', count: 5, piece: 10 },
+        bun: { size: 50, color: '#c98b4a', under: '#86b84c' },
+        roll: { size: 54, color: '#e9d2a3', rotate: -20 },
+        ramekin: { size: 30, color: '#e08a4a' },
+        wedge: { size: 34, color: '#6aa52e', rotate: -20 }
+      };
+      function tile(k) {
+        var e = Object.assign({ el: k, x: 50, y: 50 }, SAMPLES[k] || {});
+        return P.svg({ plate: 'flat', steps: [{ add: [e] }] }, null, { marks: false, clock: false });
+      }
+      var elBox = document.getElementById('elements');
+      elBox.innerHTML = Object.keys(P.elements).map(function (k) {
+        return '<div class="pv-tile" data-el="' + k + '"><div class="pv-art">' + tile(k) + '</div><b>' + P.elements[k].label + '</b><code>' + k + '</code></div>';
+      }).join('');
+      elBox.querySelectorAll('.pl-step').forEach(function (g) { g.classList.add('show'); });
+      elBox.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-el]');
+        if (!t) return;
+        t.querySelector('.pv-art').innerHTML = tile(t.dataset.el);
+        t.querySelector('.pl-step').classList.add('show');
+      });
+
+      /* Dania */
+      var DISHES = [
+        {
+          name: 'Burrito z kurczakiem chipotle',
+          plateNote: 'Talerz: ciemny, matowy, ok. 27 cm – jasna tortilla i zieleń mocno się od niego odcinają.',
+          plating: {
+            plate: 'dark',
+            steps: [
+              { text: 'Łyżką sosu chipotle zrób jedno zdecydowane pociągnięcie po lewej stronie talerza. Reszta sosu idzie do środka burrito, nie na talerz.',
+                add: [{ el: 'swoosh', x: 22, y: 73, size: 46, color: '#e2975c', rotate: 4 }] },
+              { text: 'Przekrój burrito po skosie. Pierwszą połówkę połóż płasko, przekrojem do gościa, lekko poza środkiem talerza.',
+                add: [{ el: 'roll', x: 46, y: 52, size: 44, color: '#ead4a6', rotate: 10, fill: ['#c98a4b', '#9bbf5a', '#c8372d', '#2f2422'] }] },
+              { text: 'Drugą połówkę oprzyj o pierwszą pod kątem – to daje wysokość i pokazuje przekrój z warstwami.',
+                add: [{ el: 'roll', x: 60, y: 36, size: 42, color: '#ead4a6', rotate: -36, fill: ['#c98a4b', '#9bbf5a', '#c8372d', '#2f2422'] }] },
+              { text: 'Trzy kropki sosu malejącej wielkości po przeciwnej stronie i ćwiartka limonki. Nieparzyście, z dużą pustą przestrzenią.',
+                add: [{ el: 'dots', x: 27, y: 38, size: 20, color: '#e2975c', count: 3, rotate: -60 },
+                      { el: 'wedge', x: 76, y: 64, size: 15, color: '#5f9a2a', rotate: -30 }] },
+              { text: 'Na koniec kilka listków kolendry na styku połówek. Wytrzyj rant talerza.',
+                add: [{ el: 'leaves', x: 54, y: 46, size: 18, color: '#4f9a3d', count: 3, piece: 6.5 }] }
+            ]
+          }
+        },
+        {
+          name: 'Burgery z czarnej fasoli',
+          plateNote: 'Podanie: deska drewniana – ciepłe drewno pasuje do rustykalnego charakteru burgera.',
+          plating: {
+            plate: 'board',
+            steps: [
+              { text: 'Kokilkę z majonezem chipotle postaw w prawym dolnym rogu deski. Sos osobno, żeby bułka nie rozmiękła.',
+                add: [{ el: 'ramekin', x: 76, y: 64, size: 17, color: '#e59a5c' }] },
+              { text: 'Burgera postaw po lewej, poza środkiem. Sałata ma wystawać spod bułki nieregularną falbanką.',
+                add: [{ el: 'bun', x: 38, y: 50, size: 40, color: '#c98b4a', under: '#86b84c' }] },
+              { text: 'Trzy plastry ogórka konserwowego ułóż w wachlarz obok – kwaśny, zielony kontrapunkt.',
+                add: [{ el: 'slices', x: 72, y: 38, size: 20, color: '#7f9e33', inner: '#b7cc6a', count: 3, rotate: 20, piece: 4.5 }] },
+              { text: 'Kilka krążków czerwonej cebuli przy burgerze dla koloru. Deska ma zostać w jednej trzeciej pusta.',
+                add: [{ el: 'rounds', x: 60, y: 68, size: 9, color: '#a2477a', count: 3, piece: 3.2 }] }
+            ]
+          }
+        },
+        {
+          name: 'Tajska sałatka z ogórków',
+          plateNote: 'Naczynie: płytka miska, najlepiej biała lub jasnoszara – zieleń ogórka gra pierwsze skrzypce.',
+          plating: {
+            plate: 'bowl',
+            steps: [
+              { text: 'Wlej sos na dno miski, żeby zebrał się pod sałatką, a nie zalewał jej z góry.',
+                add: [{ el: 'pool', x: 50, y: 52, size: 40, color: '#b8692a', opacity: 0.75 }] },
+              { text: 'Ogórki ułóż w luźny kopiec na środku, nie rozgarniaj na płasko. Wysokość robi różnicę.',
+                add: [{ el: 'pieces', x: 50, y: 51, size: 34, color: '#cfe6a2', edge: '#3f7a33', inner: '#e9f3cd', count: 11, piece: 7, lift: 2 }] },
+              { text: 'Piórka czerwonej cebuli i talarki chili rozłóż z wierzchu – fiolet i czerwień na zielonym.',
+                add: [{ el: 'rounds', x: 50, y: 50, size: 34, color: '#a2477a', count: 5, piece: 4 },
+                      { el: 'rounds', x: 50, y: 52, size: 30, color: '#d5382c', inner: '#f0b3a3', count: 5, piece: 1.8 }] },
+              { text: 'Kolendrę połóż w całych listkach, nie siekaną w pył.',
+                add: [{ el: 'leaves', x: 50, y: 50, size: 34, color: '#3f8f35', count: 5, piece: 7.5 }] },
+              { text: 'Sezam syp z wysokości, tuż przed podaniem, żeby został chrupiący.',
+                add: [{ el: 'sprinkle', x: 50, y: 51, size: 42, color: '#f3e3b5', count: 27, piece: 1.1 }] }
+            ]
+          }
+        },
+        {
+          name: 'Pokaz możliwości: pierś z kaczki, purée, sos wiśniowy',
+          plateNote: 'Danie przykładowe, nie ma go w przepisach – pokazuje elementy typowe dla fine diningu.',
+          plating: {
+            plate: 'flat',
+            steps: [
+              { text: 'Łyżka purée i jedno pociągnięcie po łuku.',
+                add: [{ el: 'swoosh', x: 22, y: 62, size: 56, color: '#ead9a0', rotate: -14 }] },
+              { text: 'Pięć plastrów kaczki w wachlarz, oparte o purée.',
+                add: [{ el: 'slices', x: 50, y: 48, size: 34, color: '#8e3b32', inner: '#d08377', count: 5, rotate: -18 }] },
+              { text: 'Trzy kawałki pieczonej marchwi w trójkącie.',
+                add: [{ el: 'pieces', x: 60, y: 62, size: 20, color: '#e0842c', count: 3, piece: 3.6, shape: 'strip' }] },
+              { text: 'Kropki sosu wiśniowego po łuku, od największej do najmniejszej.',
+                add: [{ el: 'dots', x: 68, y: 34, size: 28, color: '#6d1626', count: 5, rotate: 40 }] },
+              { text: 'Mikroliście i szczypta soli płatkowej.',
+                add: [{ el: 'leaves', x: 48, y: 44, size: 22, color: '#4f9a3d', count: 3, piece: 4.5 },
+                      { el: 'sprinkle', x: 50, y: 48, size: 26, color: '#ffffff', count: 9, piece: 0.8 }] }
+            ]
+          }
+        }
+      ];
+
+      var box = document.getElementById('dishes');
+      DISHES.forEach(function (d, i) {
+        var sec = document.createElement('section');
+        sec.className = 'panel pv-dish';
+        sec.innerHTML = '<h3>' + d.name + '</h3><p class="pv-plate">' + d.plateNote + '</p><div id="dish' + i + '"></div>';
+        box.appendChild(sec);
+        P.mount(sec.querySelector('#dish' + i), d.plating, d.name).play();
+      });
+    })();
+  </script>
+</body>
+</html>

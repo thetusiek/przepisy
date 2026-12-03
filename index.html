@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <title>Przepisy</title>
+  <script>
+    // Motyw ustawiany przed pierwszym malowaniem, żeby nie było mignięcia.
+    try {
+      var t = JSON.parse(localStorage.getItem('przepisy.motyw'));
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app" aria-live="polite"></main>
+  <noscript>Ta strona wymaga włączonego JavaScriptu.</noscript>
+
+  <script src="js/recipes.js"></script>
+  <script src="js/units.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/plating.js"></script>
+  <script src="js/recipe.js"></script>
+  <script src="js/cook.js"></script>
+  <script src="js/shopping.js"></script>
+</body>
+</html>
